@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>lawai</title>
+    <style>
+        /* Simple, clean styling for your legal research platform */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Login Page Styles */
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .login-box h1 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .login-box p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .error-message {
+            background: #ffe6e6;
+            color: #cc0000;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        /* Main App Styles */
+        .main-app {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: #1e3c72;
+            font-size: 28px;
+        }
+        
+        .ai-badges {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .ai-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .ai-badge.chatgpt {
+            background: linear-gradient(135deg, #10a37f, #1a9c85);
+        }
+        
+        .ai-badge.gemini {
+            background: linear-gradient(135deg, #4285f4, #5c93f5);
+        }
+        
+        .logout-btn {
+            padding: 8px 16px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .search-section h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+        
+        .query-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .query-input:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+        
+        .search-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .search-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .search-btn.primary {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+        
+        .search-btn.secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .sample-queries {
+            margin-top: 20px;
+        }
+        
+        .sample-queries h4 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .query-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .query-chip {
+            background: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .query-chip:hover {
+            background: #1e3c72;
+            color: white;
+        }
+        
+        .results-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+        
+        .ai-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .ai-tab {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .ai-tab.active {
+            background: #1e3c72;
+            color: white;
+        }
+        
+        .tab-content {
+            padding: 30px;
+            min-height: 400px;
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .dual-results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .ai-result {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .ai-result-header {
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .ai-result-content {
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            line-height: 1.7;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1e3c72;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .legal-analysis h3 {
+            color: #1e3c72;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .legal-analysis p {
+            margin-bottom: 15px;
+        }
+        
+        .citation {
+            background: #f0f7ff;
+            border-left: 4px solid #1e3c72;
+            padding: 10px;
+            margin: 10px 0;
+            font-style: italic;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .dual-results {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .search-buttons {
+                justify-content: center;
+            }
+            
+            .ai-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-box">
+            <h1>🏛️ Indian Legal Research Platform</h1>
+            <p>Professional Legal Research with Dual AI</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="login-btn">Access Legal Research Platform</button>
+                
+                <div id="loginError" class="error-message"></div>
+            </form>
+            
+            <div style="margin-top: 20px; font-size: 12px; color: #666;">
+                <p>Powered by ChatGPT & Gemini AI</p>
+                <p>Sources: IndiaCode • eCourts • IndiaKanoon</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app">
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div>
+                        <h1>🏛️ Indian Legal Research Platform</h1>
+                        <div class="ai-badges">
+                            <span class="ai-badge chatgpt">ChatGPT</span>
+                            <span class="ai-badge gemini">Gemini AI</span>
+                        </div>
+                    </div>
+                    <button id="logoutBtn" class="logout-btn">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- Search Section -->
+            <div class="search-section">
+                <h2>Enter Your Legal Research Query</h2>
+                
+                <textarea 
+                    id="queryInput" 
+                    class="query-input" 
+                    placeholder="e.g., Cheque bounce case under Section 138 NI Act, Property dispute and adverse possession, Domestic violence case procedures..."
+                ></textarea>
+                
+                <div class="search-buttons">
+                    <button id="searchBothBtn" class="search-btn primary">Analyze with Both AI</button>
+                    <button id="searchChatGPTBtn" class="search-btn primary">ChatGPT Only</button>
+                    <button id="searchGeminiBtn" class="search-btn primary">Gemini AI Only</button>
+                    <button id="clearBtn" class="search-btn secondary">Clear</button>
+                </div>
+                
+                <div class="sample-queries">
+                    <h4>Sample Legal Queries (Click to Use):</h4>
+                    <div class="query-chips">
+                        <span class="query-chip" data-query="Cheque bounce case under Section 138 NI Act">Cheque Bounce (Section 138)</span>
+                        <span class="query-chip" data-query="Property dispute and adverse possession rights">Property Dispute</span>
+                        <span class="query-chip" data-query="Domestic violence case procedures under DV Act">Domestic Violence</span>
+                        <span class="query-chip" data-query="Consumer protection act violation remedies">Consumer Protection</span>
+                        <span class="query-chip" data-query="Contract breach under Indian Contract Act">Contract Breach</span>
+                        <span class="query-chip" data-query="Bail application under CrPC Section 439">Bail Application</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section">
+                <div class="ai-tabs">
+                    <button class="ai-tab active" data-tab="both">Both AI Services</button>
+                    <button class="ai-tab" data-tab="chatgpt">ChatGPT Analysis</button>
+                    <button class="ai-tab" data-tab="gemini">Gemini AI Analysis</button>
+                </div>
+                
+                <!-- Both AI Tab -->
+                <div class="tab-content active" data-tab="both">
+                    <div class="dual-results">
+                        <div class="ai-result">
+                            <div class="ai-result-header">
+                                <span class="ai-badge chatgpt">ChatGPT Analysis</span>
+                                <span id="chatgptStatus">Ready</span>
+                            </div>
+                            <div class="ai-result-content" id="chatgptResult">
+                                <div class="loading hidden" id="chatgptLoading">Analyzing with ChatGPT...</div>
+                                <div id="chatgptContent">ChatGPT analysis will appear here after you submit a query.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="ai-result">
+                            <div class="ai-result-header">
+                                <span class="ai-badge gemini">Gemini AI Analysis</span>
+                                <span id="geminiStatus">Ready</span>
+                            </div>
+                            <div class="ai-result-content" id="geminiResult">
+                                <div class="loading hidden" id="geminiLoading">Analyzing with Gemini AI...</div>
+                                <div id="geminiContent">Gemini AI analysis will appear here after you submit a query.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ChatGPT Only Tab -->
+                <div class="tab-content" data-tab="chatgpt">
+                    <div class="ai-result-content" id="chatgptOnlyResult">
+                        <div class="loading hidden" id="chatgptOnlyLoading">Analyzing with ChatGPT...</div>
+                        <div id="chatgptOnlyContent">ChatGPT analysis will appear here after you submit a query.</div>
+                    </div>
+                </div>
+                
+                <!-- Gemini Only Tab -->
+                <div class="tab-content" data-tab="gemini">
+                    <div class="ai-result-content" id="geminiOnlyResult">
+                        <div class="loading hidden" id="geminiOnlyLoading">Analyzing with Gemini AI...</div>
+                        <div id="geminiOnlyContent">Gemini AI analysis will appear here after you submit a query.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple JavaScript for your legal research platform
+        // IMPORTANT: Replace YOUR_USERNAME with your actual GitHub username
+        const API_URL = 'https://lawai.ilovecars369.workers.dev';
+        
+        // Login credentials (same as specified in requirements)
+        const CREDENTIALS = {
+            username: 'maihujamesbond',
+            password: 'Jamesbond@007'
+        };
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Set up all event listeners
+            setupEventListeners();
+            
+            // Show login page by default
+            showLoginPage();
+        }
+
+        function setupEventListeners() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Search buttons
+            document.getElementById('searchBothBtn').addEventListener('click', () => handleSearch('both'));
+            document.getElementById('searchChatGPTBtn').addEventListener('click', () => handleSearch('chatgpt'));
+            document.getElementById('searchGeminiBtn').addEventListener('click', () => handleSearch('gemini'));
+            document.getElementById('clearBtn').addEventListener('click', clearQuery);
+            
+            // Sample query chips
+            document.querySelectorAll('.query-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    document.getElementById('queryInput').value = this.dataset.query;
+                });
+            });
+            
+            // AI tabs
+            document.querySelectorAll('.ai-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchTab(this.dataset.tab);
+                });
+            });
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (username === CREDENTIALS.username && password === CREDENTIALS.password) {
+                // Login successful
+                errorDiv.style.display = 'none';
+                showMainApp();
+            } else {
+                // Login failed
+                errorDiv.textContent = 'Invalid credentials. Please check your username and password.';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        function handleLogout() {
+            // Clear form and show login page
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('queryInput').value = '';
+            clearResults();
+            showLoginPage();
+        }
+
+        function showLoginPage() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+        }
+
+        function showMainApp() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+        }
+
+        async function handleSearch(mode) {
+            const query = document.getElementById('queryInput').value.trim();
+            
+            if (!query) {
+                alert('Please enter a legal research query.');
+                return;
+            }
+
+            // Show results section
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Clear previous results
+            clearResults();
+
+            // Disable search buttons during search
+            setSearchButtonsDisabled(true);
+
+            try {
+                if (mode === 'both') {
+                    // Call both APIs simultaneously
+                    switchTab('both');
+                    await Promise.all([
+                        searchWithChatGPT(query, 'chatgpt'),
+                        searchWithGemini(query, 'gemini')
+                    ]);
+                } else if (mode === 'chatgpt') {
+                    switchTab('chatgpt');
+                    await searchWithChatGPT(query, 'chatgptOnly');
+                } else if (mode === 'gemini') {
+                    switchTab('gemini');
+                    await searchWithGemini(query, 'geminiOnly');
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                alert('An error occurred during the search. Please try again.');
+            } finally {
+                // Re-enable search buttons
+                setSearchButtonsDisabled(false);
+            }
+        }
+
+        async function searchWithChatGPT(query, resultType) {
+            const loadingId = resultType + 'Loading';
+            const contentId = resultType + 'Content';
+            
+            // Show loading
+            showLoading(loadingId, true);
+            updateStatus('chatgpt', 'Analyzing...');
+
+            try {
+                const response = await fetch(`${API_URL}/api/chatgpt`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt: query })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Display successful result
+                    document.getElementById(contentId).innerHTML = formatLegalAnalysis(data.text);
+                    updateStatus('chatgpt', 'Complete');
+                } else {
+                    // Display error
+                    document.getElementById(contentId).innerHTML = `<div style="color: red;">Error: ${data.error}</div>`;
+                    updateStatus('chatgpt', 'Error');
+                }
+            } catch (error) {
+                // Display connection error
+                document.getElementById(contentId).innerHTML = `<div style="color: red;">Connection Error: ${error.message}<br><br>Make sure your Cloudflare Worker is deployed and the API_URL in this file points to your worker.</div>`;
+                updateStatus('chatgpt', 'Error');
+            } finally {
+                showLoading(loadingId, false);
+            }
+        }
+
+        async function searchWithGemini(query, resultType) {
+            const loadingId = resultType + 'Loading';
+            const contentId = resultType + 'Content';
+            
+            // Show loading
+            showLoading(loadingId, true);
+            updateStatus('gemini', 'Analyzing...');
+
+            try {
+                const response = await fetch(`${API_URL}/api/gemini`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt: query })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Display successful result
+                    document.getElementById(contentId).innerHTML = formatLegalAnalysis(data.text);
+                    updateStatus('gemini', 'Complete');
+                } else {
+                    // Display error
+                    document.getElementById(contentId).innerHTML = `<div style="color: red;">Error: ${data.error}</div>`;
+                    updateStatus('gemini', 'Error');
+                }
+            } catch (error) {
+                // Display connection error
+                document.getElementById(contentId).innerHTML = `<div style="color: red;">Connection Error: ${error.message}<br><br>Make sure your Cloudflare Worker is deployed and the API_URL in this file points to your worker.</div>`;
+                updateStatus('gemini', 'Error');
+            } finally {
+                showLoading(loadingId, false);
+            }
+        }
+
+        function formatLegalAnalysis(text) {
+            // Simple formatting for legal analysis
+            let formatted = text;
+            
+            // Convert **bold** to <strong>
+            formatted = formatted.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            
+            // Convert line breaks to paragraphs
+            formatted = formatted.replace(/\n\n/g, '</p><p>');
+            formatted = '<div class="legal-analysis"><p>' + formatted + '</p></div>';
+            
+            // Add citation styling for quoted text
+            formatted = formatted.replace(/"([^"]+)"/g, '<span class="citation">"$1"</span>');
+            
+            return formatted;
+        }
+
+        function switchTab(tabName) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.ai-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.querySelector(`.tab-content[data-tab="${tabName}"]`).classList.add('active');
+        }
+
+        function showLoading(elementId, show) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.style.display = show ? 'block' : 'none';
+            }
+        }
+
+        function updateStatus(service, status) {
+            const statusElement = document.getElementById(service + 'Status');
+            if (statusElement) {
+                statusElement.textContent = status;
+            }
+        }
+
+        function clearQuery() {
+            document.getElementById('queryInput').value = '';
+            clearResults();
+            document.getElementById('resultsSection').style.display = 'none';
+        }
+
+        function clearResults() {
+            // Clear all result content areas
+            const resultIds = ['chatgptContent', 'geminiContent', 'chatgptOnlyContent', 'geminiOnlyContent'];
+            resultIds.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.innerHTML = 'Analysis will appear here after you submit a query.';
+                }
+            });
+            
+            // Hide all loading indicators
+            const loadingIds = ['chatgptLoading', 'geminiLoading', 'chatgptOnlyLoading', 'geminiOnlyLoading'];
+            loadingIds.forEach(id => showLoading(id, false));
+            
+            // Reset status indicators
+            updateStatus('chatgpt', 'Ready');
+            updateStatus('gemini', 'Ready');
+        }
+
+        function setSearchButtonsDisabled(disabled) {
+            document.getElementById('searchBothBtn').disabled = disabled;
+            document.getElementById('searchChatGPTBtn').disabled = disabled;
+            document.getElementById('searchGeminiBtn').disabled = disabled;
+        }
+    </script>
+</body>
+</html>
